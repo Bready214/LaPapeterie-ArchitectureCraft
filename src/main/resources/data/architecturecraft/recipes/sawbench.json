@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I*I",
+    "/0/",
+    "/_/"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "*": {
+      "item": "architecturecraft:sawblade"
+    },
+    "/": {
+      "item": "minecraft:stick"
+    },
+    "_": {
+      "tag": "minecraft:wooden_pressure_plates"
+    },
+    "0": {
+      "item": "architecturecraft:large_pulley"
+    }
+  },
+  "result": {
+    "item": "architecturecraft:sawbench",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "architecturecraft:block/sawbench"
+    },
+    "facing=south": {
+      "model": "architecturecraft:block/sawbench"
+    },
+    "facing=east": {
+      "model": "architecturecraft:block/sawbench"
+    },
+    "facing=west": {
+      "model": "architecturecraft:block/sawbench"
+    }
+  }
+}
