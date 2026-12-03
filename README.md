@@ -59,6 +59,11 @@ Aucune dépendance à un autre mod n’est déclarée. **Java 17** est nécessai
 
 Le mod ne déclare pas de commande dédiée ni de fichier de configuration propre. Les opérations se font au banc de sciage et avec les outils en jeu.
 
+### 🖼️ Qualité des textures
+
+Les textures sont en **64x64 par défaut**. Les textures d'origine (16x16 / 32x32) sont conservées dans `src/main/resources/lapapeterie_quality/low/` pour une future option de qualité (low / medium / high).
+Pour repasser une texture ajoutée en 64x64 : `java tools/Upscale64.java .` (agrandissement Scale2x, l'original est sauvegardé automatiquement).
+
 ## 🛠️ Compiler depuis les sources
 
 Prérequis : **JDK 17**.
