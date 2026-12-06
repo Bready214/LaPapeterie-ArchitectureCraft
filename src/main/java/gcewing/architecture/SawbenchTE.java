@@ -259,7 +259,7 @@ public class SawbenchTE extends BlockEntity implements Container, MenuProvider {
         return tc;
     }
 
-    @Override
+    // Forge extension (IForgeBlockEntity); vanilla/Fabric sync through load() instead.
     public void handleUpdateTag(CompoundTag tc) {
         selectedPage = tc.getInt("Page");
         int[] ss = tc.getIntArray("Slots");
@@ -272,7 +272,7 @@ public class SawbenchTE extends BlockEntity implements Container, MenuProvider {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
+    // Forge extension (IForgeBlockEntity).
     public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
         if (pkt.getTag() != null)
             handleUpdateTag(pkt.getTag());

@@ -24,12 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
 
 public class ShapeTE extends BlockEntity {
-
-    public static final ModelProperty<ShapeTE> TE_PROPERTY = new ModelProperty<>();
 
     public Shape shape = Shape.RoofTile;
     public BlockState baseBlockState = Blocks.OAK_PLANKS.defaultBlockState();
@@ -141,6 +137,9 @@ public class ShapeTE extends BlockEntity {
         side = nbt.getByte("side");
         turn = nbt.getByte("turn");
         invalidateShapes();
+        // Client sync (Forge and vanilla/Fabric both deliver update packets and chunk data through load()).
+        if (level != null && level.isClientSide)
+            refreshClient();
     }
 
     @Override
@@ -197,28 +196,9 @@ public class ShapeTE extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        if (pkt.getTag() != null)
-            load(pkt.getTag());
-        refreshClient();
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        load(tag);
-        refreshClient();
-    }
-
     protected void refreshClient() {
-        requestModelDataUpdate();
         if (level != null && level.isClientSide)
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
-    }
-
-    @Override
-    public ModelData getModelData() {
-        return ModelData.builder().with(TE_PROPERTY, this).build();
     }
 
     public void markBlockChanged() {

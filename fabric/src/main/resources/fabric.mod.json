@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "architecturecraft",
+  "version": "${version}",
+  "name": "La Papeterie - ArchitectureCraft",
+  "description": "Portage 1.20.1 d'ArchitectureCraft (gcewing, MIT) : scie d'architecte, toits, colonnes, arches, fenêtres, balustrades, escaliers, marteau, ciseau et revêtements.",
+  "authors": ["gcewing (original)", "Bready"],
+  "contact": { "sources": "https://github.com/Bready214/LaPapeterie-ArchitectureCraft" },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["gcewing.architecture.ArchitectureCraft"],
+    "client": ["gcewing.architecture.fabric.ArchitectureCraftClient"]
+  },
+  "accessWidener": "architecturecraft.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}

@@ -6,8 +6,9 @@
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Fabric](https://img.shields.io/badge/Fabric-1.20.1-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.0.1-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.1.1-6C5CE7)
 
 Portage pour Minecraft 1.20.1 du mod ArchitectureCraft original de gcewing.
 
@@ -61,12 +62,17 @@ Les formes disponibles et leurs interactions dépendent du bloc et de la face vi
 
 ## 📦 Installation
 
+**Forge**
 1. Créez une instance **Minecraft 1.20.1 avec Minecraft Forge 47.x**.
-2. Téléchargez [`architecturecraft-1.0.1.jar`](https://github.com/Bready214/LaPapeterie-ArchitectureCraft/releases/latest) depuis les [Releases](https://github.com/Bready214/LaPapeterie-ArchitectureCraft/releases).
-3. Placez le fichier dans `mods/`.
-4. En multijoueur, installez la même version sur le serveur et sur les clients, et assurez-vous que les versions Minecraft/Forge concordent.
+2. Téléchargez `lapapeterie_architecturecraft-1.1.1.jar` depuis les [Releases](https://github.com/Bready214/LaPapeterie-ArchitectureCraft/releases).
+3. Placez le fichier dans `mods/`. Aucune autre dépendance.
 
-Aucune dépendance à un autre mod n’est déclarée. **Java 17** est nécessaire pour compiler le projet.
+**Fabric**
+1. Installez Fabric Loader 1.20.1 (0.14 ou plus) et [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Téléchargez `lapapeterie_architecturecraft-fabric-1.1.1.jar` depuis les [Releases](https://github.com/Bready214/LaPapeterie-ArchitectureCraft/releases) et placez-le dans `mods/`.
+3. Avec Sodium, ajoutez aussi [Indium](https://modrinth.com/mod/indium) : les formes utilisent l’API de rendu Fabric.
+
+En multijoueur, installez la même version du mod sur le serveur et sur les clients (même chargeur des deux côtés).
 
 ## 🎮 Prise en main
 
@@ -91,14 +97,11 @@ Pour repasser une texture ajoutée en 64x64 : `java tools/Upscale64.java .` (l'o
 Prérequis : **JDK 17**.
 
 ```bash
-# Windows
-./gradlew.bat build
-
-# Linux / macOS
-./gradlew build
+./gradlew build             # Forge  → build/libs/lapapeterie_architecturecraft-1.1.1.jar
+./gradlew -p fabric build   # Fabric → fabric/build/libs/lapapeterie_architecturecraft-fabric-1.1.1.jar
 ```
 
-Le mod compilé est généré dans `build/libs/`.
+Sous Windows, utilisez `gradlew.bat`. Le code commun est dans `src/main/java` ; seules les classes propres au chargeur diffèrent (`ArchitectureCraft`, `ClientSetup` et `Forge*` pour Forge, `fabric/` pour Fabric).
 
 ## 🧩 La suite La Papeterie
 

@@ -61,7 +61,7 @@ public class ShapeBlock extends Block implements EntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new ShapeTE(pos, state);
+        return ArchitectureCraft.SHAPE_TE.get().create(pos, state);
     }
 
     @Override
@@ -122,22 +122,6 @@ public class ShapeBlock extends Block implements EntityBlock {
     }
 
     @Override
-    public float getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion) {
-        BlockState base = getBaseBlockState(level, pos);
-        if (base != null && !(base.getBlock() instanceof ShapeBlock))
-            return base.getExplosionResistance(level, pos, explosion);
-        return super.getExplosionResistance(state, level, pos, explosion);
-    }
-
-    @Override
-    public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, Entity entity) {
-        BlockState base = getBaseBlockState(level, pos);
-        if (base != null && !(base.getBlock() instanceof ShapeBlock))
-            return base.getSoundType();
-        return super.getSoundType(state, level, pos, entity);
-    }
-
-    @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> result = new ArrayList<>();
         BlockEntity be = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
@@ -154,7 +138,7 @@ public class ShapeBlock extends Block implements EntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player) {
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         ShapeTE te = ShapeTE.get(level, pos);
         if (te != null)
             return te.newItemStack(1);

@@ -1,12 +1,13 @@
 //------------------------------------------------------------------------------
 //   ArchitectureCraft - Dynamic baked models (shapes, cladding, sawbench)
+//   Loader-independent part; ForgeShapeModel / FabricShapeModel plug it in.
 //------------------------------------------------------------------------------
 package gcewing.architecture.client;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntFunction;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -14,14 +15,16 @@ import gcewing.architecture.*;
 import gcewing.architecture.BaseModClient.ITexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -30,13 +33,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.RenderTypeHelper;
-import net.minecraftforge.client.model.IDynamicBakedModel;
-import net.minecraftforge.client.model.data.ModelData;
 
-public class ShapeBakedModel implements IDynamicBakedModel {
+public abstract class ShapeBakedModel implements BakedModel {
 
     //------------------------------------------------------------------------------
     //   Shared bits
@@ -65,13 +65,28 @@ public class ShapeBakedModel implements IDynamicBakedModel {
         SawbenchModel.quads.clear();
     }
 
-    static TextureAtlasSprite blockSprite(String path) {
-        return Minecraft.getInstance().getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS)
-            .getSprite(new ResourceLocation(ArchitectureCraft.MODID, path));
+    static ResourceLocation rl(String path) {
+        return new ResourceLocation(ArchitectureCraft.MODID, path);
     }
 
-    static ChunkRenderTypeSet layersOf(BlockState state) {
-        return state == null ? ChunkRenderTypeSet.none() : ItemBlockRenderTypes.getRenderLayers(state);
+    static TextureAtlasSprite blockSprite(String path) {
+        return Minecraft.getInstance().getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(rl(path));
+    }
+
+    /** Every model location this mod replaces, mapped to its dynamic model. Clears the caches. */
+    public static Map<ResourceLocation, BakedModel> createModels(BakedModel shapeModel, IntFunction<BakedModel> sawbenchModel) {
+        Map<ResourceLocation, BakedModel> models = new HashMap<>();
+        for (BlockState state : ArchitectureCraft.SHAPE.get().getStateDefinition().getPossibleStates())
+            models.put(BlockModelShaper.stateToModelLocation(state), shapeModel);
+        models.put(new ModelResourceLocation(rl("shape"), "inventory"), shapeModel);
+        models.put(new ModelResourceLocation(rl("cladding"), "inventory"), new CladdingModel());
+        for (BlockState state : ArchitectureCraft.SAWBENCH.get().getStateDefinition().getPossibleStates()) {
+            int turn = SawbenchBlock.turnFor(state.getValue(HorizontalDirectionalBlock.FACING));
+            models.put(BlockModelShaper.stateToModelLocation(state), sawbenchModel.apply(turn));
+        }
+        models.put(new ModelResourceLocation(rl("sawbench"), "inventory"), sawbenchModel.apply(0));
+        clearCaches();
+        return models;
     }
 
     //------------------------------------------------------------------------------
@@ -79,84 +94,31 @@ public class ShapeBakedModel implements IDynamicBakedModel {
     //------------------------------------------------------------------------------
 
     private record CacheKey(int shape, BlockState base, BlockState secondary, int side, int turn, double offx,
-        RenderType layer) {}
+        Object layer) {}
 
-    private ShapeTE itemTE;
-
-    @Override
-    public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-        @NotNull RandomSource rand, @NotNull ModelData data, @Nullable RenderType renderType)
-    {
-        if (side != null)
-            return Collections.emptyList();
-        ShapeTE te = data.get(ShapeTE.TE_PROPERTY);
-        if (te == null || te.shape == null)
-            return Collections.emptyList();
-        boolean renderBase = renderType == null || layersOf(te.baseBlockState).contains(renderType);
-        boolean renderSecondary = te.secondaryBlockState != null
-            && (renderType == null || layersOf(te.secondaryBlockState).contains(renderType));
+    /** Quads of a placed shape; layer only distinguishes cache entries (render type, pass...). */
+    protected static List<BakedQuad> shapeQuads(ShapeTE te, boolean renderBase, boolean renderSecondary, Object layer) {
         Trans3 t = te.localToGlobalTransformation(Vector3.blockCenter);
         if (te.shape.kind instanceof ShapeKind.Model) {
             CacheKey key = new CacheKey(te.shape.id, te.baseBlockState, te.secondaryBlockState, te.side, te.turn,
-                te.getOffsetX(), renderType);
-            final boolean rb = renderBase, rs = renderSecondary;
-            return blockCache.computeIfAbsent(key, k -> ShapeRenderDispatch.renderShape(te, t, rb, rs));
+                te.getOffsetX(), layer);
+            return blockCache.computeIfAbsent(key, k -> ShapeRenderDispatch.renderShape(te, t, renderBase, renderSecondary));
         }
         return ShapeRenderDispatch.renderShape(te, t, renderBase, renderSecondary);
     }
 
-    @Override
-    public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand,
-        @NotNull ModelData data)
-    {
-        ShapeTE te = data.get(ShapeTE.TE_PROPERTY);
-        if (te == null)
-            return ChunkRenderTypeSet.of(RenderType.solid());
-        return ChunkRenderTypeSet.union(layersOf(te.baseBlockState), layersOf(te.secondaryBlockState));
+    protected static TextureAtlasSprite particleOf(@Nullable ShapeTE te) {
+        BlockState state = te != null && te.baseBlockState != null ? te.baseBlockState : Blocks.OAK_PLANKS.defaultBlockState();
+        return ShapeRenderDispatch.spriteFor(state);
     }
 
-    @Override
-    public TextureAtlasSprite getParticleIcon(@NotNull ModelData data) {
-        ShapeTE te = data.get(ShapeTE.TE_PROPERTY);
-        if (te != null && te.baseBlockState != null)
-            return ShapeRenderDispatch.spriteFor(te.baseBlockState);
-        return getParticleIcon();
-    }
-
-    @Override
-    public boolean useAmbientOcclusion() {
-        return true;
-    }
-
-    @Override
-    public boolean isGui3d() {
-        return true;
-    }
-
-    @Override
-    public boolean usesBlockLight() {
-        return true;
-    }
-
-    @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
-
-    @Override
-    public TextureAtlasSprite getParticleIcon() {
-        return ShapeRenderDispatch.spriteFor(Blocks.OAK_PLANKS.defaultBlockState());
-    }
-
-    @Override
-    public ItemTransforms getTransforms() {
-        return BLOCK_TRANSFORMS;
-    }
-
-    @Override
-    public ItemOverrides getOverrides() {
-        return SHAPE_OVERRIDES;
-    }
+    @Override public boolean useAmbientOcclusion() { return true; }
+    @Override public boolean isGui3d() { return true; }
+    @Override public boolean usesBlockLight() { return true; }
+    @Override public boolean isCustomRenderer() { return false; }
+    @Override public TextureAtlasSprite getParticleIcon() { return particleOf(null); }
+    @Override public ItemTransforms getTransforms() { return BLOCK_TRANSFORMS; }
+    @Override public ItemOverrides getOverrides() { return SHAPE_OVERRIDES; }
 
     static final ItemOverrides SHAPE_OVERRIDES = new ItemOverrides() {
         @Override
@@ -225,9 +187,11 @@ public class ShapeBakedModel implements IDynamicBakedModel {
         @Override public ItemTransforms getTransforms() { return BLOCK_TRANSFORMS; }
         @Override public ItemOverrides getOverrides() { return overrides; }
 
-        @Override
+        // Forge item render types (IForgeBakedModel); same values as RenderTypeHelper.getEntityRenderType.
+        // Fabric uses the block render layer instead (see ArchitectureCraftClient).
         public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
-            return List.of(RenderTypeHelper.getEntityRenderType(RenderType.translucent(), fabulous));
+            return List.of(fabulous || !Minecraft.useShaderTransparency()
+                ? Sheets.translucentCullBlockSheet() : Sheets.translucentItemSheet());
         }
     }
 
@@ -239,7 +203,7 @@ public class ShapeBakedModel implements IDynamicBakedModel {
 
         @Override
         public TextureAtlasSprite getParticleIcon() {
-            return ShapeRenderDispatch.spriteFor(Blocks.OAK_PLANKS.defaultBlockState());
+            return particleOf(null);
         }
     }
 
@@ -278,13 +242,8 @@ public class ShapeBakedModel implements IDynamicBakedModel {
         }
 
         @Override
-        public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
-            return ChunkRenderTypeSet.of(RenderType.cutout());
-        }
-
-        @Override
         public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
-            return List.of(RenderTypeHelper.getEntityRenderType(RenderType.cutout(), fabulous));
+            return List.of(Sheets.cutoutBlockSheet());
         }
     }
 }

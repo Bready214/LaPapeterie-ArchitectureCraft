@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
 
 public class SawbenchBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -58,7 +57,7 @@ public class SawbenchBlock extends HorizontalDirectionalBlock implements EntityB
         if (!level.isClientSide) {
             BlockEntity te = level.getBlockEntity(pos);
             if (te instanceof SawbenchTE && player instanceof ServerPlayer)
-                NetworkHooks.openScreen((ServerPlayer) player, (SawbenchTE) te, pos);
+                ArchitectureCraft.openSawbench((ServerPlayer) player, (SawbenchTE) te);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
