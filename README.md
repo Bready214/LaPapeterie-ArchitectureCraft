@@ -29,12 +29,33 @@ Portage pour Minecraft 1.20.1 du mod ArchitectureCraft original de gcewing.
 
 ArchitectureCraft transforme les blocs de construction en pièces architecturales aux formes variées, tout en conservant l’apparence du matériau choisi.
 
-- **Banc de sciage** : choisissez une forme et transformez un matériau admissible en bloc architectural.
-- **Grand catalogue de formes** : toitures et raccords, formes arrondies ou cylindriques, fenêtres, arches, balustrades, escaliers, dalles et éléments décoratifs.
-- **Formes orientables** : leur orientation s’adapte au placement et au point visé.
-- **Matériau secondaire** : certaines formes acceptent un second matériau pour ajouter des détails.
-- **Outils de finition** : le marteau ajuste l’orientation d’une forme; le ciseau modifie les côtés ou retire un matériau secondaire lorsqu’il est présent.
-- **Blocs de verre** : le ciseau possède aussi une interaction spécifique avec le verre, les vitres, la glowstone et la glace.
+### 🪚 Fabrication
+
+- **Banc de sciage** : interface à 7 pages de formes; placez un matériau, choisissez une forme et récupérez le bloc architectural.
+- **Composants** : lame de scie et grande poulie, utilisées pour fabriquer le banc de sciage.
+- **Matériau conservé** : la forme reprend la texture du bloc d’origine et la lumière qu’il émet.
+
+### 🏛️ Catalogue de formes
+
+- **Toiture** : tuiles, coins intérieurs et extérieurs, faîtages et noues (simples ou intelligents), avant-toits, pignons, coins biseautés.
+- **Arrondis** : cylindres (entiers, demis, quarts, grands quarts), anticylindres, piliers, poteaux, perches, sphères (entières, demies, quarts, huitièmes).
+- **Classique** : bases de pilier, chapiteaux dorique, ionique et corinthien, triglyphes, métopes, architraves, corniches.
+- **Fenêtres** : cadres, coins et meneaux.
+- **Arches** : 8 arches de 1 à 4 blocs de large.
+- **Garde-corps** : balustrades et rampes d’escalier, en modèle simple ou ouvragé, avec poteaux, extrémités et angles.
+- **Divers** : dalles, escaliers et leurs coins, feuilles de bardage.
+
+### 🔧 Pose et outils
+
+- **Orientation automatique** : selon la direction du joueur et la face visée.
+- **Marteau** : fait pivoter une forme posée; maintenez **Maj** pour changer de côté.
+- **Ciseau** : modifie les côtés et connexions, retire le matériau secondaire; interaction dédiée avec le verre, les vitres, la glowstone et la glace.
+- **Bardage et matériau secondaire** : certaines formes acceptent un second matériau appliqué par-dessus.
+
+### 🖼️ Textures
+
+- **6 niveaux de qualité** compatibles avec [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite), de 16x16 à 512x512 (64x64 par défaut).
+- **Pack Réaliste** : textures 512 px dessinées à part, avec matières par face des modèles 3D.
 
 Les formes disponibles et leurs interactions dépendent du bloc et de la face visée.
 
@@ -60,8 +81,6 @@ Aucune dépendance à un autre mod n’est déclarée. **Java 17** est nécessai
 Le mod ne déclare pas de commande dédiée ni de fichier de configuration propre. Les opérations se font au banc de sciage et avec les outils en jeu.
 
 ### 🖼️ Qualité des textures
-
-> **Réaliste** : toutes les textures sont redessinées de zéro en 512 px (formes, matières et relief dessinés, rien n'est repris des anciennes textures), dans `lapapeterie_quality/realistic/`.
 
 Les textures sont en **64x64 par défaut** (qualité Moyenne). Avec [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite), chaque joueur choisit la qualité de ce mod : très basse (16x16), basse (32x32), moyenne (64x64), haute (128x128), très haute (256x256) ou ultra (512x512).
 Les textures d'origine sont gardées dans `src/main/resources/lapapeterie_quality/very_low/` (16x16) et `low/` (32x32) ; une texture faite à la main pour un niveau se range dans `lapapeterie_quality/<niveau>/assets/...`. Les autres niveaux sont générés par La Papeterie - Qualité.
@@ -102,6 +121,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
